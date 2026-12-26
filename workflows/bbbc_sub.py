@@ -27,10 +27,10 @@ def _rename(images: object) -> Step:
 def workflow() -> Workflow:
     bbbcdownload = _download()
     subdirectory = Step('subdirectory', Tool.load('std/subdirectory')).bind(
-        directory=bbbcdownload.outputs.outDir,
+        directory=bbbcdownload.outDir,
         glob_pattern=IMAGES,
     )
-    filerenaming = _rename(subdirectory.outputs.subdirectory)
+    filerenaming = _rename(subdirectory.subdirectory)
     return Workflow('bbbc_sub_py', steps=[bbbcdownload, subdirectory, filerenaming])
 
 
@@ -40,9 +40,9 @@ def workflow2() -> Workflow:
     # The sub-workflow leaves `directory` unbound, so it becomes the sub-workflow's own input.
     inner = Step('subdirectory', Tool.load('std/subdirectory')).bind(glob_pattern=IMAGES)
     subworkflow = Step('subworkflow', Workflow('bbbc_sub_sub_py', steps=[inner])).bind(
-        directory=bbbcdownload.outputs.outDir,
+        directory=bbbcdownload.outDir,
     )
-    filerenaming = _rename(subworkflow.outputs.subdirectory)
+    filerenaming = _rename(subworkflow.subdirectory)
     return Workflow('bbbc_sub_py', steps=[bbbcdownload, subworkflow, filerenaming])
 
 
